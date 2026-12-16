@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة المعدل التراكمي</title>
+<meta name="description" content="Arabic GPA calculator (حاسبة المعدل الفصلي والتراكمي). A student adds courses with credit hours and a letter grade or a score out of 100, and gets the term GPA and cumulative GPA. Supports 4.0 and 5.0 scales with an editable points table. Looks like a blue exam notebook with the result circled in red pen.">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1233);--ink:light-dark(#131a3a,#eef0ff);--soft:light-dark(#555d80,#b0b8e2);--rule:light-dark(#bccaf7,#33407f);--blue:light-dark(#1f3fc4,#2443b8);--link:light-dark(#1f3fc4,#a9b9ff);--red:light-dark(#d81e36,#ff6b7c);--field:light-dark(#fff,#141c47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Alexandria,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+.in{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2,p{margin:0}h2{font-size:20px;line-height:1.3}
+input,select,button{font:inherit;min-height:46px;border-radius:6px}
+input,select{width:100%;padding:8px 12px;border:1.5px solid var(--rule);background:var(--field);color:var(--ink)}
+button{cursor:pointer;border:1.5px solid currentColor;background:none;color:var(--link);padding:8px 18px;font-weight:500}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[aria-invalid=true]{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.err{color:var(--red);font-weight:500}.soft{color:var(--soft);font-size:14px}[hidden]{display:none!important}
+bdi,.n{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--blue);color:#fff;padding-block:clamp(24px,4vw,44px)}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800;line-height:1.2}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;margin-bottom:24px}
+.seg{display:flex;border:0;padding:0;margin:0}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;padding:0;cursor:pointer}
+.seg span{display:block;padding:10px 16px;border:1.5px solid #fff;font-size:15px;line-height:24px}
+.seg label:first-of-type span{border-radius:0 6px 6px 0}.seg label:last-of-type span{border-radius:6px 0 0 6px;border-inline-start:0}
+.seg :checked+span{background:#fff;color:#1a37ad;font-weight:700}
+.seg :focus-visible+span{outline:3px solid #ffd3d9;outline-offset:2px}
+header legend{padding:0;font-size:14px;margin-bottom:4px}
+#add{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+#add .l{display:block;font-size:15px;margin-bottom:4px}
+#add input,#add select{border-color:transparent}
+#add .lh{display:flex;justify-content:space-between;gap:8px}
+#add .lh button{min-height:0;border:0;padding:0 2px;color:#fff;text-decoration:underline;text-underline-offset:4px;font-size:14px;font-weight:400}
+.act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.act button{color:#fff;padding-inline:28px;font-weight:700}.act button[type=submit]{background:#fff;color:#1a37ad;border-color:#fff}
+#ferr{font-weight:500;background:#fff;color:#b3122a;border-radius:6px;padding:8px 14px}
+header :focus-visible{outline-color:#ffd3d9}
+@media(max-width:600px){#add{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}#add>:first-child{grid-column:1/-1}.act button{flex:1;white-space:nowrap;padding-inline:8px}#ferr{flex-basis:100%}}
+</style>
+<header><div class="in">
+ <div class="top"><h1>حاسبة المعدل</h1>
+  <fieldset class="seg"><legend>نظام النقاط</legend>
+   <label><input type="radio" name="scale" id="s4" value="4"><span>من 4</span></label><label><input type="radio" name="scale" id="s5" value="5"><span>من 5</span></label></fieldset></div>
+ <form id="add" novalidate autocomplete="off">
+  <div><label class="l" for="name">اسم المادة</label><input id="name" maxlength="80" placeholder="مثلاً: رياضيات 1"></div>
+  <div><label class="l" for="hours">الساعات المعتمدة</label><input id="hours" inputmode="decimal" placeholder="3"></div>
+  <div><div class="lh"><label class="l" for="grade" id="gl">التقدير</label><button type="button" id="mode">أدخل الدرجة</button></div>
+   <select id="grade"></select><input id="score" inputmode="decimal" placeholder="من 100" aria-label="الدرجة من 100" hidden></div>
+  <div class="act"><button type="submit">إضافة</button><button type="button" id="calc">احسب المعدل</button><p id="ferr" role="alert" hidden></p></div>
+ </form>
+</div></header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,320px);gap:32px clamp(24px,4vw,56px);padding-block:32px;align-items:start}
+#res{grid-column:2;grid-row:1;text-align:center;scroll-margin-top:16px}
+#res:focus{outline:0}
+.ring{position:relative;max-width:270px;margin:8px auto 10px;aspect-ratio:1.25;display:grid;place-content:center}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring path{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round;stroke-dasharray:1}
+.ring.go path{animation:pen .8s ease-out}@keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#gpa{font-size:72px;font-weight:800;line-height:1}
+.ring small{font-size:15px;color:var(--soft)}
+#sub{font-weight:500}
+.lh2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#list{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 72px 104px 56px 44px;gap:8px;align-items:center;border-bottom:1.5px solid var(--rule);padding-block:7px}
+.hd{font-size:14px;color:var(--soft);padding-block:0 4px;border:0}
+.row input,.row select{border-color:transparent;background:transparent;padding-inline:6px}
+.row select option{background:var(--field)}
+.row :is(input,select):hover{border-color:var(--rule)}.row [aria-invalid=true]{border-color:var(--red)}
+.row .nm{font-weight:500}.row .n{text-align:center;font-weight:700}
+.sc{display:flex;align-items:center;gap:4px}.sc input{width:58px;flex:none}.sc b{direction:ltr}
+.row select,#grade{direction:ltr;text-align:right}
+.x{border:0;font-size:28px;line-height:1;padding:0;width:44px;min-height:44px;color:var(--red);display:grid;place-content:center}
+#empty{border-block:1.5px solid var(--rule);padding:0 0 20px;background:repeating-linear-gradient(transparent 0 46px,var(--rule) 46px 47.5px);line-height:47.5px}
+#empty button{background:var(--bg);line-height:1.6;margin-top:20px}
+#undo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
+#prev{margin-top:30px}#prev>div{display:grid;align-items:end;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;max-width:460px}
+#prev label{font-size:15px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#res{grid-column:1}.ring{max-width:220px}#gpa{font-size:58px}}
+@media(max-width:560px){.hd{display:none}.row{grid-template-columns:72px minmax(0,1fr) 72px 44px;gap:2px 8px}.row .nm{grid-column:1/4}.row .x{grid-column:4;grid-row:1}.row .n{grid-column:3/5}.row .n::after{content:" نقطة";font-weight:400;font-size:13px}}
+</style>
+<main class="in">
+ <section id="res" tabindex="-1" aria-live="polite" aria-atomic="true">
+  <h2 id="rt">المعدل الفصلي</h2>
+  <div class="ring" id="ring"><svg viewBox="0 0 250 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M168 17C92 0 12 34 9 104c-3 62 66 88 132 84 62-4 104-38 100-92C237 42 172 8 98 22"/></svg><span id="gpa" class="n">–</span><small id="of"></small></div>
+  <p id="sub"></p><p id="eq" class="soft"></p><p id="warn" class="err" hidden></p>
+ </section>
+ <section>
+  <div class="lh2"><h2 id="lt">المواد</h2><button id="clear" hidden>مسح الكل</button></div>
+  <div class="row hd" id="hd" aria-hidden="true"><span>المادة</span><span>الساعات</span><span>التقدير</span><span style="text-align:center">النقاط</span><span></span></div>
+  <ul id="list"></ul>
+  <div id="empty"><p>لسه مفيش مواد. أضف أول مادة من فوق.</p><button id="demo">جرّب بمثال</button></div>
+  <p id="undo" role="status" hidden><span id="ut"></span><button id="ub">تراجع</button></p>
+  <div id="prev"><h2>المعدل السابق</h2><p class="soft">اختياري. اكتبه عشان نحسب معدلك التراكمي مع مواد الفصل ده.</p>
+   <div><label>المعدل التراكمي السابق<input id="pg" inputmode="decimal"></label><label>الساعات المكتسبة<input id="ph" inputmode="decimal"></label></div><p id="perr" class="err" role="alert" hidden></p></div>
+ </section>
+</main>
+
+<style>
+.tb{border-top:1.5px solid var(--rule);padding-block:20px 40px}
+summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;align-content:center}
+#tab{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:4px 36px;margin-block:14px}
+.g{display:grid;grid-template-columns:44px 1fr 1fr;gap:10px;align-items:center}
+.g b{direction:ltr;text-align:center}.g label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+</style>
+<div class="in"><details class="tb"><summary>جدول النقاط (قابل للتعديل)</summary>
+ <p class="soft">دي قيم شائعة، لكن كل جامعة ليها لائحتها. راجع لائحة كليتك وعدّل أي رقم مختلف.</p>
+ <div id="tab"></div><button id="reset">رجّع القيم الأصلية</button></details></div>
+
+<script src="app.js"></script>
+<script>main();</script></body></html>
