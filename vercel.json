@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "dnf install -y java-21-amazon-corretto-devel maven",
+  "buildCommand": "export JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto && mvn -B -q package",
+  "outputDirectory": "target/site"
+}
