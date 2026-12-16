@@ -12,6 +12,18 @@
 - نظام من 4 أو من 5، وجدول نقاط تقدر تعدّله حسب لائحة كليتك.
 - البيانات محفوظة في متصفحك بس.
 
+## نسخة سطح المكتب (AWT)
+
+في فولدر `desktop` برنامج Java بنافذة عادية، بيستخدم AWT وActionListener وArrayList وHashSet وHashMap وThread وCompletableFuture. محتاج JDK 11 أو أحدث:
+
+```
+cd desktop
+javac -encoding UTF-8 *.java
+java GpaApp
+```
+
+النسخة دي على نظام من 4، وبتحسب المعدل الفصلي، وبتحفظ المواد في ملف `subjects.txt`.
+
 ## طريقة الحساب
 
 ```
